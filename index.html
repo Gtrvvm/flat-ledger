@@ -3065,16 +3065,15 @@ function readReceipt(){
   btn.disabled=true; btn.textContent='Reading\u2026';
   out.className='read-out show';
 
-  /* A still "Working on it..." for thirty seconds looks broken, and the old
-     thirty-second cut-off was shorter than a slow read, so a request that was
-     about to succeed was thrown away. The Worker now gives up at about
-     twenty-two seconds on its own and says why, so this is only here to catch
-     a request that never reaches it at all. */
+  /* The Worker gives each model up to 35 seconds and stops itself at 78, so
+     this only catches a request that never reaches it at all. A still
+     "Working on it..." would look broken long before then, hence the clock. */
   var done=false, began=Date.now(), ticker=null;
   function tick(){
     if(done)return;
     var secs=Math.round((Date.now()-began)/1000);
-    out.innerHTML='<div class="read-line"><span class="k">Reading the receipt\u2026</span>'+
+    out.innerHTML='<div class="read-line"><span class="k">Reading the receipt\u2026'+
+      (secs>20?' <span style="opacity:.7">a long receipt takes a while</span>':'')+'</span>'+
       '<span class="v">'+secs+'s</span></div>';
   }
   tick(); ticker=setInterval(tick,1000);
@@ -3085,7 +3084,7 @@ function readReceipt(){
     btn.disabled=false; btn.textContent='Read the receipt';
     out.innerHTML='<div class="read-line"><span class="k">The reader never answered. '+
       'Check the address in Settings, or type it in.</span></div>';
-  },45000);
+  },95000);
 
   fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({image:form.photo})})
